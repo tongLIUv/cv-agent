@@ -1,0 +1,5 @@
+# internal work files with employer details: never in this repo
+_work/
+*.bak.md
+CLAUDE.local.md
+.claude/settings.local.json

@@ -1,0 +1,56 @@
+# Nightly database reset of the test instances, and the outage it caused
+Period: 2026-11-30 → 2026-12-21
+Domains: databases, ci-cd, observability
+Proposed role: led, implemented — infra decisions within the user's authority (role rule), delivered in the deployment repository; the user asked for the nightly reset, chose the schedule and the no-backup rule, approved moving the times around the QA runs, chose the fix options (no graceful wait) and asked to keep the production-copy database out of the nightly reset; scripts written with an AI agent
+
+## Context
+On the old test environment the reference database was copied into the test database every night, so the QA suite always started from known data. The new instances had no such job: test data kept accumulating. A shared PostgreSQL server hosts a reference database and one database per instance.
+
+## Events
+- 2026-11-30: user: "I'd like to make the php7 and php8 have the same behavior than [the old test environment] which means the restore every night, is it possible ?"; "Let's run it at 00 for [the PHP 7 instance] and [the PHP 8 instance] at 1am ... i think the old copy can be deleted right ?" [recalled: transcript 2026-11-30]
+- 2026-11-30: restore task and script: the instance database is replaced by a copy of the reference database (CREATE DATABASE … TEMPLATE), then migrations and reset run; two custom pipelines [verified: 1477114, bfc4b84, PR #36]
+- 2026-12-01: the restore never ran by itself: a custom pipeline needs a schedule, and none existed; at the user's request both were run by hand (~8 s each) and schedules created through the API; moved the same day (user approved) to 00:40 and 00:50 UTC, clear of the QA runs [recalled: memory note nightly-db-restore] [verified: eed07d4, PR #38 still open]
+- 2026-12-08..14: every night the PHP 8 instance showed a maintenance page instead of login for 7–15 minutes after the restore; a QA colleague had added a wait step in the tests [recalled: memory notes night-not-ready, php8-test-parity]
+- 2026-12-15: root cause from server logs: the restore cuts DB connections, the legacy layer uses persistent PostgreSQL connections (one per PHP-FPM worker) and auto-reset is off, so each worker's first request fails once; fix: reload PHP-FPM after the restore; the user decided no graceful wait for running requests (nightly only) [verified: 197b17e, PR #49] [recalled: memory note night-not-ready]
+- 2026-12-17: verified: the QA run found the login page ready after 4 s, like the other environments [recalled: memory note night-not-ready]
+- 2026-12-18: a 68 GB copy of a production-data database added to the PHP 8 instance's database list for mobile-development tests (created with CREATE DATABASE … TEMPLATE) [verified: 3ae453f, 627f182, PR #57]
+- 2026-12-21: nightly run limited to the default database, so the production copy is not migrated and reset every night (testers' changes were being reverted); deployments still handle every database [verified: 594b050, PR #59]
+
+## Diagnosis and root cause
+- Missing schedule: Bitbucket custom pipelines do not run without an explicit schedule; the schedule API can only toggle, so a cron change means create-then-delete [recalled: memory note nightly-db-restore]
+- Nightly outage: persistent connections (pg_pconnect) left dead after the database was replaced; one failure per idle worker, so the wait depended on the number of idle workers, not on time [verified: PR #49]
+
+## What was done
+- Re-runnable restore task per instance, scheduled at night, with the deployment history updated
+- PHP-FPM reload (USR2) at the end of the restore
+- Database-scoped reset for the nightly job
+
+## Results and numbers
+- Restore ~8–10 s per instance [recalled: memory note nightly-db-restore]
+- Nightly unavailability 7–15 min → login ready in 4 s [verified: PR #49] [recalled: memory note night-not-ready]
+- Production-copy database: 68 GB, created by template [verified: PR #57]
+
+## Tools and technologies
+PostgreSQL (CREATE DATABASE TEMPLATE, persistent connections), PHP-FPM signals, ADOdb, Doctrine migrations, Bitbucket Pipelines schedules and API, shell
+
+## Decisions by the user
+- 2026-11-30: nightly restore like the old environment; times at night; no copy of the previous database kept (quotes above)
+- 2026-12-01: schedules moved to 00:40/00:50 UTC [recalled: memory note nightly-db-restore]
+- 2026-12-15: reload without process_control_timeout [recalled: memory note night-not-ready]
+- 2026-12-21: nightly reset only on the default database [recalled: memory note nightly-db-restore]
+
+## What the user refused or ruled out
+- Keeping a backup of the replaced test database [recalled: transcript 2026-11-30]
+- A graceful-reload timeout for a nightly job [recalled: memory note night-not-ready]
+
+## Lessons / reusable patterns
+- Persistent DB connections break silently when the database is replaced; recycle the workers after the swap
+- Scheduled pipelines need an explicit schedule object; verify the first run happens
+- Scope destructive nightly jobs to exactly the data the tests need
+
+## Evidence (private)
+Commits 1477114, bfc4b84, eed07d4, 197b17e, 3ae453f, 627f182, 594b050; PR #36, #38 (open), #49, #57, #59
+
+## Open questions for the user
+- Why was the PHP 7 instance (restored at 00:40 with the same settings) not affected? Still open in the notes.
+- Is PR #38 (schedule comment) to be merged or closed?
