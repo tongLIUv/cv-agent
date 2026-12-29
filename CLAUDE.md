@@ -18,7 +18,7 @@ Personal and private. It holds what I actually did at work, so that an agent can
 1. Every CV line comes from a topic in `entries/` (or, when I allow it, `inbox/`). No fact without a source.
 2. Topics, not events: one topic per subject, with dated events. Merge duplicates instead of adding new topics.
 3. Each fact is marked **verified** (a trace exists: PR, commit, ticket, email, graph) or **recalled** (memory only). In a CV, recalled facts need my confirmation first.
-4. Roles: work my manager or team approved counts as **led, implemented** (they accepted my proposal). Infra decisions with no recorded decider are mine: I have full authority on infra. A manager's instruction stays visible as context. Where a source shows someone else did the work, don't credit it to me.
+4. Roles: all infra work is mine: **decided and implemented** by me, and work my manager or team approved counts as **led, implemented** (they accepted my proposal). A manager's instruction stays visible as context. Where a source credits someone else for infra work, keep that source in "Evidence (private)" with my statement, so I know what others may remember.
 5. For a given JD you may propose wording a role higher. Show me the change; nothing is raised without my yes.
 6. JD requirements with no evidence are reported to me as gaps, never filled.
 

@@ -11,7 +11,7 @@ Instruction from the manager (06/10): a recurring 30-minute one-to-one, with the
 
 ## Events
 - 2026-10-05: the user asked the manager for feedback on their modified roadmap (part 3 "Ordre proposé" = their action plan) [verified: Teams 05/10 with manager]
-- 2026-10-06: roadmap file "Plan d'action — Audit technique & migration Docker": October local Docker image → Oct–Nov first deployment and stability test on a non-customer server → November CI/CD → Nov–Dec CI/CD guard-rails (remove ignored failures, secret scanning in observation mode, image vulnerability scan) → December secrets (a full month: strategy, rotation, Git history purge) → January migration preparation → from February the first production estate, then the second customer's estate, long term a managed Kubernetes target with a cost-per-customer goal. Key phrases: "La migration Docker ne doit pas être présentée comme une solution aux 10 priorités"; never migrate both production estates at the same time [verified: local file, 06/10; authorship to confirm]
+- 2026-10-06: roadmap file "Plan d'action — Audit technique & migration Docker": October local Docker image → Oct–Nov first deployment and stability test on a non-customer server → November CI/CD → Nov–Dec CI/CD guard-rails (remove ignored failures, secret scanning in observation mode, image vulnerability scan) → December secrets (a full month: strategy, rotation, Git history purge) → January migration preparation → from February the first production estate, then the second customer's estate, long term a managed Kubernetes target with a cost-per-customer goal. Key phrases: "La migration Docker ne doit pas être présentée comme une solution aux 10 priorités"; never migrate both production estates at the same time [verified: local file, 06/10] — written by the user, including the "our position" column on the audit priorities [recalled: user statement 2026-12-28]
 - 2026-10-07: the manager shared the documentation of a new deployment system he had tested on a recette environment [verified: Teams 07/10 with manager]
 - 2026-10-07: the user installed the hosting provider's access tools; the remote connection tool did not work yet [verified: Teams 07/10 with manager]
 - 2026-10-08: on mobile app delivery the user said it "peut être automatisé comme ce qu'on a fait pour le app web" and "Si on l'automatise, on a plus besoin de la presta non ?" (opinion, no decision) [verified: Teams 08/10]
@@ -58,11 +58,12 @@ Docker Compose (local), Jira (epic), PostgreSQL dumps, Bitbucket, hosting provid
 - 2026-10-21: proposal to run the managed services in containers with maintained versions (no answer found) [verified: Teams 21/10]
 - 2026-10-28: migration plan and milestones; keep the old test instance running; database choice deferred to a dated decision point; managed services in containers as fallback; scope limits [verified: email 28/10]
 - 2026-10-28: task split with the manager (managed services vs hosting provider) [verified: Teams 28/10 with manager]
-- By 2026-11-05: the plan's database option settled as separate databases on the shared recette database server, not a PostgreSQL container (in place from 05/11, see recette-instances) — infra authority: decider not recorded
+- 2026-10-06: roadmap file with a position on the 10 audit priorities and a 3-month order of work [verified: local file, 06/10] — written by the user [recalled: user statement 2026-12-28]
+- By 2026-11-05: the plan's database option settled as separate databases on the shared recette database server, not a PostgreSQL container (in place from 05/11, see recette-instances) — decided by the user [recalled: user statement 2026-12-28]
 
 ## What the user refused or ruled out
 - Functional tests and copying existing documents, kept out of the migration scope [verified: email 28/10]
-- Presenting the Docker migration as the answer to the audit's priorities [verified: local roadmap file 06/10; authorship to confirm]
+- Presenting the Docker migration as the answer to the audit's priorities [verified: local roadmap file 06/10] [recalled: user statement 2026-12-28 — the file is the user's]
 
 ## Lessons / reusable patterns
 - Send a proposed order of work before starting; it gives the manager visibility from day one
@@ -76,7 +77,7 @@ Docker Compose (local), Jira (epic), PostgreSQL dumps, Bitbucket, hosting provid
 Teams chats with the manager 31/08, 05/10, 07/10, 12/10, 16/10, 22/10, 28/10; Teams chats with a senior developer and a team channel 08/10–16/10; external mobile team channel 09/10–12/10; Teams with a QA/dev colleague 09/10; group chat 21/10; calendar (one-to-ones 13/10 and 27/10, provider-access meeting 12/10); OneDrive "jira-epic-testci-docker.md" (14/10) and platform URL page (12/10); local file RoadmapV1.md (06/10); email "planning et jalons" 28/10; Jira epic IDT-16085
 
 ## Open questions for the user
-- Is the local file "Plan d'action — Audit technique & migration Docker" (06/10) your modified roadmap of 31/08? Who wrote the "our position" column on the audit priorities, and did the manager accept that order?
+- Is the local file "Plan d'action — Audit technique & migration Docker" (06/10, yours) the same roadmap you sent on 31/08 with part 3 "Ordre proposé", and did the manager accept that order?
 - Were the 9 tickets created in Jira as drafted on 14/10?
 - Did you answer the external mobile developer's proposal to set up CI builds for the mobile apps, or restrict the cloud API keys?
 - Was the Docker 29 image-mount idea tested?

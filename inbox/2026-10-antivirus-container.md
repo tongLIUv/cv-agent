@@ -1,7 +1,7 @@
 # Antivirus scanning service (ClamAV) moved into a shared container
 Period: 2026-10-22 → 2026-11-23
 Domains: security, containers, observability
-Proposed role: led, implemented — the user's written technical choice of 22/10 (one shared clamd container per machine), carried out in the deployment repository; who approved it is not recorded, so it is credited to the user (infra authority); the user asked for the analysis, chose the container option and set the alerting rule; implementation written with an AI agent
+Proposed role: led, implemented — the user's written technical choice of 22/10 (one shared clamd container per machine), carried out in the deployment repository; decided by the user [recalled: user statement 2026-12-28]; the user asked for the analysis, chose the container option and set the alerting rule; implementation written with an AI agent
 
 ## Context
 The application scans every uploaded file with ClamAV (clamd through a Unix socket, `clamdscan --fdpass`). If clamd is unreachable, every upload is refused. On the old servers clamd was installed directly on the machine (~1 GB RAM, ~250 MB of signatures). The Docker migration had to decide where clamd runs.
@@ -11,7 +11,7 @@ The application scans every uploaded file with ClamAV (clamd through a Unix sock
 - 2026-10-22: written technical choice: one clamd per machine, as a container, shared by every application container through a socket volume; compared with "installed on the machine" (resources equivalent; container = version and config in git, identical everywhere, carries over to Kubernetes); conditions: signature updates must reach the update servers, the machine's own clamd must be removed [verified: Desktop doc clamav-technical-choice.md, dated 2026-10-22]
 - 2026-11-02: clamd added to the shared infrastructure template (with the reverse proxy and SFTP server) [verified: f421440, PR #1]
 - 2026-11-04: the old machine-installed ClamAV removed during the legacy cleanup of the recette server [recalled: memory note recette-server-state]
-- 2026-11-06: ClamAV in the deployment repo to follow the pattern of another internal project: signatures updated at start and every 2 hours, reloaded without restart; decider not recorded, credited to the user (infra authority) [verified: Teams 06/11]. (This is the update schedule; the 2-hour *check* the user ruled out on 11-17 is a different thing.)
+- 2026-11-06: ClamAV in the deployment repo to follow the pattern of another internal project: signatures updated at start and every 2 hours, reloaded without restart; decided by the user [recalled: user statement 2026-12-28] [verified: Teams 06/11]. (This is the update schedule; the 2-hour *check* the user ruled out on 11-17 is a different thing.)
 - 2026-11-06: user asked how a colleague's Kubernetes setup keeps clamd config and signatures fresh without filling the disk ("clamdv refuse to scan the files if the config is too old"), to reuse the idea for Docker [recalled: transcript 2026-11-06, other repo session]
 - 2026-11-17: the clamd self-check log lines dropped at the Datadog agent [verified: 96f61ae, PR #16]
 - 2026-11-17: user asked to check that signatures update as scheduled, and set the alert rule for stale signatures [recalled: transcript 2026-11-17]
@@ -35,8 +35,8 @@ The application scans every uploaded file with ClamAV (clamd through a Unix sock
 ClamAV (clamd, freshclam, clamdscan), Docker Compose, Datadog monitors (Terraform)
 
 ## Decisions by the user
-- 2026-10-22: one shared clamd container per machine, reached through a socket volume (technical choice, status "Proposed") [verified: Desktop doc clamav-technical-choice.md] — infra authority: decider not recorded
-- 2026-11-06: ClamAV follows another internal project's pattern (signatures updated at start and every 2 hours, reload without restart) [verified: Teams 06/11] — infra authority: decider not recorded
+- 2026-10-22: one shared clamd container per machine, reached through a socket volume (technical choice, status "Proposed") [verified: Desktop doc clamav-technical-choice.md] — decided by the user [recalled: user statement 2026-12-28]
+- 2026-11-06: ClamAV follows another internal project's pattern (signatures updated at start and every 2 hours, reload without restart) [verified: Teams 06/11] — decided by the user [recalled: user statement 2026-12-28]
 - 2026-11-17: signature alerting — user: "if it's not update in a day it's okay but if it's not update 3 days which means there is a problem"; then "Okay for the option A but i don't want the fause alert"; and no need for a check every 2 hours ("don't need every 2 hours") [recalled: transcript 2026-11-17]
 - 2026-11-17: user asked to filter the clamd self-check logs ("for the clamAV can we filter the self check logs which is not useful ?") [recalled: transcript 2026-11-17]
 

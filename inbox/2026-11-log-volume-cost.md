@@ -38,6 +38,7 @@ Instruction from the manager (17/11): wire 100 % of the environments into Datado
 - 75 % of the remaining nightly volume matched the static-file filter [recalled: memory note datadog-recette-quota]
 - Bill: leftover namespace ~10M logs/month (~$26/month list), new server ~+10 billed containers (~$15/month est.) [recalled: memory notes]
 - Contract context: ~$1,768/month plan, 10 committed hosts [recalled: memory note datadog-decisions]
+- December indexed logs projected ~31M vs 18.3M in November at the 2026-12-17 recheck: leftover namespace ~+5.7M, recette index at its cap ~+2.5M, the rest production bursts; infra and APM hosts both 9 → 10, at the commitment [recalled: memory note datadog-log-bill]
 
 ## Tools and technologies
 Datadog (indexes, quotas, exclusion filters, usage metrics, billable summary), Monolog deduplication handler, Terraform, Bitbucket Pipelines, Kubernetes (diagnosis only)

@@ -4,7 +4,7 @@ Domains: containers, observability, collaboration, documentation
 Proposed role: led, implemented — infra investigation and fixes within the user's authority (role rule); the manager routed the application follow-ups to colleagues (25/11); the user drove the investigation with an explicit method (causes first, by layer, no quick fixes), decided which findings became tickets and how they were written, and wrote a fix in the QA repository themselves; analysis and infra fixes done with an AI agent
 
 ## Context
-The QA team runs Playwright end-to-end suites every night against the old test environment and the two new Docker instances (PHP 7 and PHP 8). To be trusted, the new environment had to fail no more than the old one, and every remaining failure had to be attributed: setup error, possible improvement, or application bug.
+The QA team runs Playwright end-to-end suites every night against the old test environment and the two new Docker instances (PHP 7 and PHP 8). To be trusted, the new environment had to fail no more than the old one, and every remaining failure had to be attributed: setup error, possible improvement, or application bug. The QA suite names its environments differently from the deployment repository (its main test name is the old environment; the new PHP 8 instance has another name there), which the user mapped to read the results correctly [recalled: memory note qa-env-names].
 
 ## Events
 - 2026-11-25: seed-data API refused on the new instances (404 on PHP 8, 403 on PHP 7); the user found a missing entry and credentials for the instance databases in the application's configuration (empty allow-list) → enabled per instance database; the manager routed the follow-up to a colleague (seed data) and a developer (PHP 8) [verified: PR #31] [verified: Teams 25/11 with manager]
@@ -48,7 +48,7 @@ Playwright, Bitbucket Pipelines, Datadog logs, Docker, PHP 7/8, Symfony, Twig, P
 ## Decisions by the user
 - 2026-11-26: investigate causes before fixes, by layer (quotes above)
 - 2026-11-26: written view to the manager on the blocking test pipeline and the test design (proposal) [verified: Teams 26/11 with manager]
-- 2026-12-02: stay on the current infra for now; next goal performance proof (quote above) — infra authority: decider not recorded
+- 2026-12-02: stay on the current infra for now; next goal performance proof (quote above) — decided by the user [recalled: user statement 2026-12-28]
 - 2026-12-14: tickets only with a PHP exception as evidence; no solutions in tickets [recalled: memory note php8-test-parity]
 
 ## What the user refused or ruled out

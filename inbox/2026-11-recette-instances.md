@@ -8,7 +8,7 @@ The main PHP application was being migrated from PHP 7 to PHP 8. The QA team nee
 
 ## Events
 - 2026-11-04: the user proposed deploying PHP 8 and PHP 7 on separate URLs, and for Redis and the other managed services "Sinon je le lance en docker" (run them in containers if the managed services were not available); the manager asked for a dedicated meeting [verified: Teams 04/11 with manager]
-- 2026-11-05: meeting on the new test environment, the managed services and the URLs (invitation only, content not known; the infra choices in place after it are credited to the user — infra authority: decider not recorded) [verified: email invitation 05/11]
+- 2026-11-05: meeting on the new test environment, the managed services and the URLs (invitation only, content not known; the infra choices in place after it were decided by the user [recalled: user statement 2026-12-28]) [verified: email invitation 05/11]
 - 2026-11-05: the user proposed the PHP 8 / PHP 7 host names for the DNS request to the provider; manager: "C'est parfait" [verified: Teams 05/11 with manager]
 - 2026-11-05: names and folders decided: the PHP 8 instance takes the main test name, the PHP 7 one a temporary name; folders named after the URL (the user picked option "B") [recalled: memory note recette-hostnames] [verified: c64768b, 00dc707]
 - 2026-11-05: isolation: own database and own RabbitMQ vhost per instance on the shared servers — user correction: "oh non, the recette share with [the old test instance]'s database which means it shares with [its] dataserver, not the same database" [recalled: transcript 2026-11-05] [verified: 570d0f9, PR #11]
@@ -16,7 +16,7 @@ The main PHP application was being migrated from PHP 7 to PHP 8. The QA team nee
 - 2026-11-10: the user asked whether one Redis database is enough; the manager said no (the application uses specific database numbers) and upgraded the managed Redis plan [verified: Teams 10/11 with manager]
 - 2026-11-10: instances moved to the managed-service stack and new databases [verified: 351f187, cd966db, 11fb4be]
 - 2026-11-11/12: PHP 7 instance deployed; PHP 8 instance deployed on 2026-11-12 as the first run of the new deploy-instance runbook and skill, its shared secrets copied from the PHP 7 one [recalled: memory note recette-instances-state] [verified: ddb1974]
-- 2026-11-12: meeting actions: a developer provides the PHP 8 branch name; the user sets up the PHP 8 Docker environment; the PHP 7 environment is to be tested (who set the actions is not recorded; the infra action, the PHP 8 Docker environment, is credited to the user — infra authority) [verified: Teams meeting chat 12/11]
+- 2026-11-12: meeting actions: a developer provides the PHP 8 branch name; the user sets up the PHP 8 Docker environment; the PHP 7 environment is to be tested (the infra action, the PHP 8 Docker environment, was decided by the user [recalled: user statement 2026-12-28]) [verified: Teams meeting chat 12/11]
 - 2026-11-12: user: "the deployment are all in place, our next step is to transform what we do to deploy an isntance so that next time when i deploy php8 it will take less time" [recalled: transcript 2026-11-12]
 - 2026-11-16: the user deployed the scheduled jobs (crons) as Docker containers instead of using the server-scripts repository [verified: Teams 16/11 with manager]
 - 2026-11-23: broken header icons: the code appends ~40 paths with their own leading slash to the instance path; at the root this gives `//path`, read by browsers as another host; fixed with `IBAT_URL=/./` without touching the code [verified: 5cdea6a, PR #25]
@@ -45,7 +45,7 @@ Docker Compose, Traefik, PHP-FPM, nginx, PostgreSQL (shared server), RabbitMQ vh
 - 2026-11-05: PHP 8 / PHP 7 host names for the DNS request, approved by the manager [verified: Teams 05/11 with manager]
 - 2026-11-05: folders named after the URL (option B) [recalled: memory note recette-hostnames]
 - 2026-11-05: separate databases on the shared DB server; cache keys must not collide (quotes above)
-- 2026-11-12: infra meeting actions: the user sets up the PHP 8 Docker environment, the PHP 7 environment is tested [verified: Teams meeting chat 12/11] — infra authority: decider not recorded
+- 2026-11-12: infra meeting actions: the user sets up the PHP 8 Docker environment, the PHP 7 environment is tested [verified: Teams meeting chat 12/11] — decided by the user [recalled: user statement 2026-12-28]
 - 2026-11-12: turn the first deployment into a runbook/skill (quote above)
 - 2026-11-16: crons as Docker containers instead of the server-scripts repository [verified: Teams 16/11 with manager]
 - 2026-11-24: one container per worker transport, on a branch (quote "yes pick B and prepare on another branch") [recalled: transcript 2026-11-24]

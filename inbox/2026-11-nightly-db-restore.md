@@ -17,6 +17,7 @@ On the old test environment the reference database was copied into the test data
 - 2026-12-21: nightly run limited to the default database, so the production copy is not migrated and reset every night (testers' changes were being reverted); deployments still handle every database [verified: 594b050, PR #59]
 
 ## Diagnosis and root cause
+- The reference database keeps growing by design: the QA team's scripts add the data set of each green API test to it, also at night; a no-write window around the restore was not agreed [recalled: memory note nightly-db-restore]
 - Missing schedule: Bitbucket custom pipelines do not run without an explicit schedule; the schedule API can only toggle, so a cron change means create-then-delete [recalled: memory note nightly-db-restore]
 - Nightly outage: persistent connections (pg_pconnect) left dead after the database was replaced; one failure per idle worker, so the wait depended on the number of idle workers, not on time [verified: PR #49]
 

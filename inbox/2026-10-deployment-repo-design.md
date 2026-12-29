@@ -10,9 +10,9 @@ Instruction from the manager (16/10): the user had proposed to work from the app
 
 ## Events
 - 2026-10-14: Jira drafts of the epic already set the principles later kept: configuration never inside the application image ("Un changement de config ne déclenche jamais de rebuild"), two repositories with two versions and two pipelines, the (code version, config version) pair recorded on every deployment in an append-only history and as container labels, rollback = redeploy the previous commit, migrations never rolled back; open decision: reuse the existing scripts repository or create a dedicated one [verified: OneDrive doc 14/10]
-- 2026-10-20: written analysis of the deployment workflow: a "deployment record" per operation (image digests, code commit, config commit, trigger, result), code-only / config-only / rollback scenarios, nothing typed by hand [verified: Desktop doc DEPLOY-WORKFLOW.md, dated 2026-10-20]
-- 2026-10-20: written proposal for the repository split and developer workflow (IDT-16140): code repo owns what depends on the code version, an infrastructure repo owns what depends on the environment; the only link is the published image; rules for who may change what; a new variable is added in advance and removed only after the code no longer needs it [verified: Desktop doc IDT-16140-resume.md, dated 2026-10-20]
-- 2026-10-20: technical choice "serve the code without a shared volume": a named volume shared by PHP and nginx kept serving old code after an image update (9 risks listed, several observed on the local stack) [verified: Desktop doc choix_technique_deux_containers.md, dated 2026-10-20]
+- 2026-10-20: the user's written analysis of the deployment workflow: a "deployment record" per operation (image digests, code commit, config commit, trigger, result), code-only / config-only / rollback scenarios, nothing typed by hand [verified: Desktop doc DEPLOY-WORKFLOW.md, dated 2026-10-20] [recalled: user statement 2026-12-28 — written by the user]
+- 2026-10-20: the user's written proposal for the repository split and developer workflow (IDT-16140): code repo owns what depends on the code version, an infrastructure repo owns what depends on the environment; the only link is the published image; rules for who may change what; a new variable is added in advance and removed only after the code no longer needs it [verified: Desktop doc IDT-16140-resume.md, dated 2026-10-20] [recalled: user statement 2026-12-28 — written by the user]
+- 2026-10-20: the user's technical choice "serve the code without a shared volume": a named volume shared by PHP and nginx kept serving old code after an image update (9 risks listed, several observed on the local stack) [verified: Desktop doc choix_technique_deux_containers.md, dated 2026-10-20] [recalled: user statement 2026-12-28 — written and decided by the user]
 - 2026-10-16: the user created the migration epic; dedicated repository agreed with the manager (manager's proposal, see Context) [verified: Teams 16/10 with manager]
 - 2026-10-21: Docker Compose stack running locally; the user noted that images and configuration were not all in git and that Redis, Mercure and RabbitMQ were installed directly on the old test server [verified: Teams group chat 21/10]
 - 2026-10-28: the user proposed Docker 29 image mounts as another way to give the web server the code without a shared volume, and offered to test it [verified: Teams 28/10 with manager]
@@ -42,8 +42,9 @@ Instruction from the manager (16/10): the user had proposed to work from the app
 Docker Compose (template + override merge), Bitbucket Pipelines, Bitbucket Packages (registry), shell scripts, Git
 
 ## Decisions by the user
-- 2026-10-20: repository split and developer workflow (IDT-16140: the code repository owns what depends on the code version, the infrastructure repository what depends on the environment, the published image is the only link) — infra authority: approval not recorded
-- 2026-11-02: application Dockerfile and build moved into the deployment repository (the CTO's proposal of 29/10) — infra authority: decider not recorded
+- 2026-10-20: repository split and developer workflow (IDT-16140: the code repository owns what depends on the code version, the infrastructure repository what depends on the environment, the published image is the only link) [verified: Desktop doc IDT-16140-resume.md] — decided by the user [recalled: user statement 2026-12-28]
+- 2026-10-20: serve the code without a shared volume [verified: Desktop doc choix_technique_deux_containers.md] — decided by the user [recalled: user statement 2026-12-28]
+- 2026-11-02: application Dockerfile and build moved into the deployment repository (the idea was the CTO's proposal of 29/10) — decided by the user [recalled: user statement 2026-12-28]
 - 2026-10-30: one template + exactly one override place; template holds only what is truly identical for every instance — user: "very difficult to understand the override behavior" (about the 3-level chain) [recalled: memory note config-layer-model]
 - 2026-10-30: value semantics in the user's words: template values shared by ALL instances; an instance can modify a template value or add a new key without touching the template [recalled: memory note config-layer-model]
 - 2026-11-02: clean history, small topical commits, ask before every commit [recalled: memory note commit-policy]
@@ -66,5 +67,5 @@ PR #1, #23, #52; commits eccc128, 6255b61, f761071, f421440, 5395afb, 042157d, a
 
 ## Open questions for the user
 - Were the 14/10 Jira drafts (epic and 9 tickets) reviewed with anyone before the epic was created on 16/10?
-- Who wrote the October analyses (DEPLOY-WORKFLOW, IDT-16140 résumé, shared-volume choice): you alone, with an AI agent, or with colleagues? Were they presented or approved?
+- The October analyses (DEPLOY-WORKFLOW, IDT-16140 résumé, shared-volume choice) are yours: were they presented to or approved by anyone?
 - Are the manager (dedicated repository and image builds in the existing pipelines, 16/10) and the CTO (Dockerfile and build in the deployment repo, 29/10) the same person? Needed to word the Context correctly.

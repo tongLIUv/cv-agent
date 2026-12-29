@@ -14,7 +14,7 @@ A large construction customer sent a security scan report listing five vulnerabl
 - 2026-11-30: the user asked for browser tests of the conditionally exploitable flaws on the PHP 7 test instance, then one Jira ticket per exploitable vulnerability (report section, current version, tests done), then tickets for the remaining ones in the same format [recalled: transcript 2026-11-30, memory] [verified: Jira keys IDT-21722, IDT-21723 recorded in notes]
 - 2026-12-01: user: "can you intergrate trivy somewhere for the image scan or snyk somewhere for the dependances ? what's the costs and gain" → Trivy, report only, after every image build (OS, PHP vendor, JS lock file) and a nightly scan of the images running on the recette server, run on cloud runners; pinned release checked against its published checksum (a Trivy release had been replaced by a malicious one earlier in 2026) [recalled: transcript 2026-12-01] [verified: f070d49, 805131d, PR #39]
 - 2026-12-11: the user asked to check the libssh2 version: 1.11.0 → build against 1.11.1 (strict key exchange, Terrapin CVE-2023-48795), used by the partner SFTP flows [recalled: transcript 2026-12-11] [verified: 4d57633, PR #47]
-- 2026-12-17: after a press article on a critical PHP release, the user asked to patch: PHP 8.4.27 → 8.4.28 (14 fixes of 19 Nov) → 8.4.29 (critical release of 17 Dec, image bumped the same afternoon); "don't touch prod"; PHP 7.4 is end-of-life and cannot be patched [recalled: memory note php-security-patches] [verified: 7f12490, c769ab3, PR #51]
+- 2026-12-17: after a press article on a critical PHP release, the user asked to patch: PHP 8.4.27 → 8.4.28 (14 fixes of 19 Nov) → 8.4.29 (critical release of 17 Dec, image bumped the same afternoon); "don't touch prod"; PHP 7.4 is end-of-life and cannot be patched [recalled: memory note php-security-patches] [verified: 7f12490, c769ab3, PR #51, merged 2026-12-17 as 41b2d42]
 
 ## Diagnosis and root cause
 - Of 5 reported CVEs: one contextual false positive (a server-side Node.js flaw, library only used in the browser), one with the vulnerable code pattern present, others exploitable only under conditions not met today [verified: Desktop report]
@@ -37,6 +37,7 @@ Trivy, CVE/NVD, GitHub Security Advisories, CISA KEV, EPSS, Bitbucket Pipelines,
 
 ## Decisions by the user
 - 2026-11-30: report structure and wording rules (quotes above); tickets per vulnerability
+- 2026-11-30 or after: the answer to the customer sent by the user [recalled: user statement 2026-12-28 — all security work is the user's; no sending date or trace found]
 - 2026-12-01: add scanning, judged on cost and gain (quote above)
 - 2026-12-17: patch the recette images, "don't touch prod" [recalled: memory note php-security-patches]
 
@@ -58,4 +59,3 @@ Commits f070d49, 805131d, 4d57633, 7f12490, c769ab3; PR #39, #47, #51; Jira IDT-
 - How many Jira tickets were created in total, and were any fixes shipped by the developers?
 - The out-of-report finding removed from the customer document: was it ticketed separately?
 - Was the nightly scan schedule created in Bitbucket after the merge?
-- Who sent the answer to the customer?

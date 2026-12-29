@@ -22,7 +22,9 @@ Instruction from the manager (17/11): wire 100 % of the environments into Datado
 - 2026-11-25: the manager asked whether the Datadog metrics show the stack's performance during tests [verified: Teams 25/11 with manager]
 - 2026-11-25: message layout fix (Datadog stored messages indented, shown as code) [verified: 2dafb8d, PR #30, merged 2026-12-07]
 - 2026-11-26: the user presented the developer dashboard of the recette platforms (server, container, web request, cron and worker health, error views for developers) to the manager, who asked to review it before it is shown to the team [verified: Teams 26/11 with manager]
+- 2026-12-07: APM tracing added on the test platform for the load tests (see load-testing) [verified: PR #43]
 - 2026-12-09..15: hosted Terraform service suspended after a security incident on its side; the user decided to wait rather than change Datadog by hand; manual datadog-apply pipeline added and applied on 2026-12-15 [recalled: memory note datadog-recette-quota] [verified: ecef916, PR #48]
+- 2026-12-17..28: the same Terraform and agent setup extended to the managed messaging, cache, real-time and AI services (see managed-services-monitoring) [verified: PR #54, #55, #56, #58, #60, #64]
 
 ## Diagnosis and root cause
 - A new index must be ordered before the catch-all index or its logs land there; Terraform cannot own only part of the order, so it reads the others from Datadog and keeps their order [recalled: memory note datadog-decisions] [verified: e695e1a]
@@ -62,7 +64,7 @@ Datadog (logs, indexes, monitors, dashboards, agent autodiscovery labels), Terra
 - Write the module once with per-environment data so adding production is mechanical
 
 ## Evidence (private)
-Commits 9cc7d55, 7d4ff62, 9281e34, 0fa6b20, e695e1a, 03a35e7, 3a16b0a, 7b58062, d48a931, dc79206, 0ba6e7c, 2dafb8d, ecef916; PR #16, #27–#30, #48; Jira IDT-17589. Desktop: Datadog-Terraform-CV.md (2026-11-19, AI-written summary)
+Follow-up topics: managed-services monitoring (IDT-22250, PR #54–#64), load-testing (APM, PR #43). Commits 9cc7d55, 7d4ff62, 9281e34, 0fa6b20, e695e1a, 03a35e7, 3a16b0a, 7b58062, d48a931, dc79206, 0ba6e7c, 2dafb8d, ecef916; PR #16, #27–#30, #48; Jira IDT-17589. Desktop: Datadog-Terraform-CV.md (2026-11-19, AI-written summary)
 
 ## Open questions for the user
 - Did the 6-hour budget hold for the first usable version (index + agent), and how long did the whole thing take?

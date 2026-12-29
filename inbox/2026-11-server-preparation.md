@@ -25,11 +25,14 @@ Instruction from the manager (02/11): after the user asked to replace the server
 - 2026-11-12: to the provider: "Sans retour de votre part concernant le serveur Debian 13, nous continuons à travailler sur notre serveur existant" [verified: provider ticket 12/11]
 - 2026-11-19: reboot test added to the runbooks and skills [verified: 376af2d, PR #24]
 - 2026-12-14..18: the same skill used to start preparing a third, bare machine (kernel request to the provider, connectivity checks) [recalled: memory note third-recette-server]
+- 2026-12-15: on the third machine the provider's kernel change was done (14 modules loaded at boot, IP forwarding set in a separate sysctl file that wins over the hardening file) [recalled: memory note third-test-server]
+- 2026-12-18: re-check of the recette server: the provider's configuration management had reverted their IP-forwarding edit; the running value came only from the Docker daemon at start; through the provider proxy some vendor hosts needed by the runner and Java downloads were blocked behind a re-signed "URL blocked" page while direct access worked [recalled: memory notes recette-server-state, third-test-server]
 - 2026-12-17/21: runbook: a "request 0" (machine order) added; disks removed from provider requests after the user's correction [verified: PR #53 (open), 404ea6f, 04fdd3e] [recalled: memory note provider-scope]
 
 ## Diagnosis and root cause
 - Docker would not start networking: module files were present but `modules_disabled=1` blocked loading; solved by the provider loading the needed modules at boot [recalled: memory note recette-server-state; transcript paste 2026-11-04]
 - Images filling the wrong disk: Docker 29 uses the containerd image store, so images live in /var/lib/containerd, not /var/lib/docker → second LV [recalled: memory note recette-server-state]
+- Settings edited by the provider can be reverted by its configuration management: re-check after a while, and know which component really sets a value (here the Docker daemon sets IP forwarding at start) [recalled: memory note recette-server-state]
 - Containers unable to read checkout files: root umask 027 on the provider's servers → clone with umask 022 [verified: PR #13 description]
 
 ## What was done
@@ -49,6 +52,7 @@ Debian 12, LVM, Docker Engine 29, Docker Compose, containerd, Bitbucket Pipeline
 
 ## Decisions by the user
 - 2026-11-02: wrote the provider request (Docker kernel settings, cleanup plan keeping the provider's tools) [verified: provider ticket 02/11]
+- 2026-11-02 → 12/11: every provider request of this topic (tickets of 02/11 and 12/11, the 04/11 requests) written and sent by the user [recalled: user statement 2026-12-28]
 - 2026-11-02: suspended the cleanup while waiting for the provider's Debian 13 answer [verified: provider ticket 02/11]
 - 2026-11-12: continue on the existing Debian 12 server (in line with the manager's instruction of 02/11) [verified: provider ticket 12/11]
 - 2026-11-03: no VM snapshot needed for the test server, "but just be sure that we don't break the [provider] managed package" [recalled: transcript 2026-11-03]
@@ -71,13 +75,13 @@ Debian 12, LVM, Docker Engine 29, Docker Compose, containerd, Bitbucket Pipeline
 - Docker 29+ needs disk space under /var/lib/containerd, not only /var/lib/docker
 - Encode every manual check into a re-runnable check script and a runbook; accept a server only after a reboot test
 - Keep provider requests to what only the provider can do (kernel, network)
+- Behind a TLS-inspecting proxy, check the certificate issuer and the body of a 403 before concluding a host is reachable
 
 ## Evidence (private)
 Commits 460b0a5, b66d167, e844612, db9e2f2, fc16d89, 7fa0e08, 61f2aca, e6d4972, e600ded, 376af2d, 404ea6f, 04fdd3e; PR #10, #12, #13, #24, #53; provider tickets 02/11 and 12/11; Teams with manager 16/10, 22/10–29/10, 02/11, 04/11
 
 ## Open questions for the user
 - Exact time spent on the server preparation (days)?
-- The provider requests were sent by you (tickets of 02/11 and 12/11): did you write them yourself in French or adapt AI drafts?
 - Debian 13: on 02/11 you told the provider their offer was of interest and suspended the cleanup, and the same day the manager said to stay on Debian 12; the cleanup was then applied on 04/11. In which order did this happen, and what made you resume the cleanup?
 - Dates: the provider request of 02/11 already listed the Docker kernel blockers, while the memory note places the request on 04/11. Was the 04/11 request a follow-up?
 - Was the decoy-file analysis shared with anyone (security team)?

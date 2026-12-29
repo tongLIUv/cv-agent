@@ -11,14 +11,14 @@ Instruction from the manager (16/10): work from a new dedicated repository and o
 ## Events
 - 2026-11-02: first pipelines in the deployment repo: images built on main when their files change; changed images built on pull requests without pushing [verified: 0c5b6ca, d557351, 2a36945, PR #1–#3, authored by the user]
 - 2026-11-02: the user asked the manager for admin rights on the application repository so the deployment repo's pipeline could read it, offering alternatives [verified: Teams 02/11 with manager]
-- 2026-11-02: runner vs. calling an HTTP endpoint on the server compared (cost, plan); self-hosted runner chosen (decider not recorded, credited to the user: infra authority) [recalled: transcript 2026-11-02]
+- 2026-11-02: runner vs. calling an HTTP endpoint on the server compared (cost, plan); self-hosted runner chosen by the user [recalled: transcript 2026-11-02] [recalled: user statement 2026-12-28]
 - 2026-11-03: build with Bitbucket's own Docker client; a failed config build traced to that client (20.10.24) ignoring a re-include in the .dockerignore, fixed and tested with clients 20.10 and 29.8 [verified: f971616, 1af5ecd, PR #4, #6]
 - 2026-11-05: one PHP 7 and one PHP 8 application image, each tagged with the PHP version and the code commit [verified: c3e866d] — user: "for php8 branch i'd like have php8 + the commit, for the rc branch that should be php7 + commit" [recalled: transcript 2026-11-05]
 - 2026-11-10: the user asked the manager for a deployment-repo token as a pipeline variable in the application repository [verified: Teams 10/11 with manager]
 - 2026-11-10/12: cross-repo triggers: a push to the PHP 7 release branch or to the PHP 8 branch of the application repo starts the build-and-deploy pipeline in the deployment repo [verified: application repo 0e808e31a9 (PR #11141) and 205252533c (PR #11148), both authored by the user; deployment repo 0dd4c9a, 5632200]
 - 2026-11-13: the user asked the manager for a token in the front repository to trigger the deployment pipeline [verified: Teams 13/11 with manager]
 - 2026-11-13: same trigger for the Angular front repository, one front image per instance [verified: front repo 1a23dd7a, authored by the user, merged 2026-11-16; deployment repo 447a2b9, ddecc70]
-- 2026-11-13: a refactor merging the two image scripts into one (PR #14) was declined; reason not recorded, decision credited to the user (infra authority) [verified: PR #14 DECLINED]
+- 2026-11-13: a refactor merging the two image scripts into one (PR #14) was declined by the user's decision [recalled: user statement 2026-12-28]; reason not recorded [verified: PR #14 DECLINED]
 - 2026-11-18: one Bitbucket deployment environment per front, so an app deploy no longer locks the front deploy of the same instance [verified: 63cff79, PR #19]
 - 2026-11-18: superseded build runs stop themselves before deploying (deploy-gate, Pipelines API token with write scope only), after two pipelines had halted on an environment lock; main now redeploys on the recette server only what a merge changed (infra, each instance, each front) [verified: 4507d85, 1d7da04, PR #20]
 - 2026-11-18: one artifact file per image recipe so a run building several images hands each deployment its own [verified: 987be1e, PR #20]
@@ -44,8 +44,8 @@ Instruction from the manager (16/10): work from a new dedicated repository and o
 Bitbucket Pipelines (cloud + self-hosted Linux shell runner, custom pipelines, deployment environments, Pipelines REST API), Docker build, shell scripts, Git
 
 ## Decisions by the user
-- 2026-11-02: self-hosted runner on the recette server rather than an HTTP endpoint (compared on cost and plan) [recalled: transcript 2026-11-02] — infra authority: decider not recorded
-- 2026-11-13: single-script refactor (PR #14) not merged, reason not recorded [verified: PR #14 DECLINED] — infra authority: decider not recorded
+- 2026-11-02: self-hosted runner on the recette server rather than an HTTP endpoint (compared on cost and plan) [recalled: transcript 2026-11-02] — decided by the user [recalled: user statement 2026-12-28]
+- 2026-11-13: single-script refactor (PR #14) not merged, reason not recorded [verified: PR #14 DECLINED] — decided by the user [recalled: user statement 2026-12-28]
 - 2026-11-05: tag scheme php7/php8 + commit (quote above) [recalled: transcript 2026-11-05]
 - 2026-11-09: "i'd like that ibat solution trigger it" (the app repo triggers the deployment repo) [recalled: transcript 2026-11-09]
 - 2026-11-12: "let's automatic the deployment" [recalled: transcript 2026-11-12]
@@ -53,7 +53,7 @@ Bitbucket Pipelines (cloud + self-hosted Linux shell runner, custom pipelines, d
 - 2026-11-23: "the most important i'd like that the alive one is always the latest config and the latest code" [recalled: transcript 2026-11-23]
 
 ## What the user refused or ruled out
-- The single-script refactor (PR #14) was not merged; the reason is not recorded [verified: PR #14 DECLINED]; decision credited to the user (infra authority)
+- The single-script refactor (PR #14) was not merged; the reason is not recorded [verified: PR #14 DECLINED]; the user's decision [recalled: user statement 2026-12-28]
 
 ## Lessons / reusable patterns
 - Make deploy steps idempotent and let a superseded run stop itself instead of queueing on an environment lock

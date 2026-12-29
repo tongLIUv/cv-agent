@@ -41,6 +41,7 @@ Claude Code (AI coding agent, skills, memory), Bitbucket (PRs, Pipelines), Markd
 - 2026-11-12: "transform what we do to deploy an isntance so that next time ... it will take less time" [recalled: transcript 2026-11-12]
 - 2026-11-26: causes before fixes [recalled: memory note investigate-before-fixing]
 - 2026-12-17: background execution of decided work; correction placement [recalled: memory notes]
+- 2026-11-02 → 12-21: the README and runbooks (French) are the user's: content and decisions by the user, text produced with the AI agent (see Context) [recalled: user statement 2026-12-28]
 
 ## What the user refused or ruled out
 - One big commit; unapproved commits or pushes [recalled: memory note commit-policy]
@@ -58,4 +59,3 @@ Commits fc16d89, 94dda89, ddb1974, fb66bf6, 376af2d, 5c00c16, c1a13d5, 2e1f14c, 
 ## Open questions for the user
 - Was the presentation given to the developers? When, and what feedback?
 - Do you want "AI-assisted DevOps" as a CV headline, or as a line under tools?
-- The README and runbooks are in French: written by you, by the agent, or both?
