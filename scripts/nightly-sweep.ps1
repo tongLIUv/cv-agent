@@ -78,9 +78,14 @@ written or changed, or "nothing new".
 Push-Location $repo
 try {
     $OutputEncoding = New-Object System.Text.UTF8Encoding $false
-    $result = $prompt | & $claude -p --model sonnet --no-session-persistence --add-dir $tmp `
-        --allowedTools Read Glob Grep Write Edit 'Bash(git:*)' 2>&1 | Out-String
+    # Windows PowerShell turns each stderr line of a program into an error record: with 'Stop', a mere warning
+    # (sign-in expiry) would end the script before the log is written
+    $ErrorActionPreference = 'Continue'
+    $raw = $prompt | & $claude -p --model sonnet --no-session-persistence --add-dir $tmp `
+        --allowedTools Read Glob Grep Write Edit 'Bash(git:*)' 2>&1
     $code = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    $result = ($raw | ForEach-Object { "$_" }) -join "`n"
 } finally {
     Pop-Location
     Remove-Item $extract -Force -ErrorAction SilentlyContinue
