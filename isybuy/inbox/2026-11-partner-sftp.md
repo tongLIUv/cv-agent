@@ -1,5 +1,5 @@
 # Partner SFTP on SFTPGo, and the migration of legacy ProFTPD accounts without password resets
-Period: 2026-11-05 → 2026-12-28
+Period: 2026-11-05 → 2026-12-29
 Domains: storage, security, containers, databases, documentation
 Proposed role: led, implemented — work done within the manager's SFTPGo requirement (06/11, see Context); the user's host-name proposal accepted by the manager (06/11); the user set the isolation and layout rules (and reversed the layout once the data showed it was needed), ruled that partners must change nothing, forbade manual folder moves on production, ran the read-only inventories and the rehearsal on the server; conversion and compose changes written with an AI agent
 
@@ -25,6 +25,11 @@ Instruction from the manager (06/11): SFTPGo is needed for the new test environm
 - 2026-12-21: merged: folders mounted at the legacy paths (mounts only, nothing moved), old host keys presented when present on the server, migration runbook and skill; rehearsal: 37 legacy accounts created in SFTPGo with passwords and homes unchanged, 2 left out (unproven format, recette only); hash fixtures: right password 200, wrong 401, RFC 4716 key login OK [verified: 53ef345, f6291ff, c1a13d5, 8abfcb8, PR #61, 2e1f14c, PR #63]
 - 2026-12-17: test requested by the CTO passed on the PHP 8 test instance: the application's SFTPGo command (exists → create → exists → delete of a test account) works through the API; noted for developers: "exists" on a missing account logs an ERROR although it is the normal "no" answer [recalled: memory note sftp-user-migration]
 - 2026-12-28: rehearsal goal reached: a real migrated account logged in with its original legacy password (API: right 200, wrong 401; SFTP login on the partner port OK); folder link proven: a file uploaded over SFTP landed in the migrated folder on disk, was read by the PHP 7 application at its legacy path, then deleted over SFTP; the old server's host key was not copied yet on recette [recalled: memory note sftp-user-migration]
+- 2026-12-28: production recount, read-only and throttled: 88 accounts, same three hash formats as on 2026-12-15 (52 SHA-512 hex, 19 MD5-crypt, 17 SHA-512-crypt), 1 with a key → still no reset needed [recalled: memory note sftp-user-migration]
+- 2026-12-28: a smoke test caught the legacy FTP folders turning root-owned after a container restart: an empty Docker named volume is filled with the image's (empty, root-owned) mount point at every start, owner included ("copy-up"); fixed with `nocopy` on the three FTP mounts in the instance template; the user asked for the risk if left unfixed (legacy batches unable to write their files) and whether nocopy could affect other functions (no: it only stops the copy into an empty volume) [verified: bf55b6a, PR #65] [recalled: transcript 2026-12-28]
+- 2026-12-29: old server's host keys (RSA, ECDSA) copied to recette terminal-to-terminal, never through chat or git; fingerprints checked against the old server; a paste had added blank lines that broke the key files (diagnosed by deriving the public key and comparing fingerprints), cleaned; a step added to check the deploy runner can read the keys (a root-owned folder would have made the deploy skip them silently); after the infra deploy the SFTP port presents only the old server's keys [recalled: memory note sftp-user-migration] [verified: 0e92578, PR #65]
+- 2026-12-29: merge pipeline green: both instances 26/26 smoke checks, including legacy FTP folders shared between cron and SFTPGo, application ↔ SFTPGo folder, and a partner-style SFTP exchange with the copied host keys [verified: pipeline #384]
+- 2026-12-29: where SFTPGo keeps its accounts in production discussed: today SQLite in a Docker volume on the Docker disk, not the data disk; options weighed: external PostgreSQL (recommended, like ProFTPD's own database), SQLite on the data disk plus backup, SFTPGo dump as safety net; object storage ruled out (the application reads the disk directly; health-data hosting); no backup found in the deployment repo → decision parked until the team answers on backups (reminder 2027-01-18) [recalled: transcript 2026-12-29]
 
 ## Diagnosis and root cause
 - Flow login failures: account missing in SFTPGo, then folders missing in the home; plus two application bugs in the SFTPGo client code [recalled: memory note sftp-flow-login]
@@ -41,6 +46,7 @@ Instruction from the manager (06/11): SFTPGo is needed for the new test environm
 - 10 flow logins OK on 2026-11-24 [recalled: memory note sftp-flow-login]
 - 37 accounts migrated in the rehearsal, 0 password resets; 88 production accounts eligible without reset [verified: PR #61, PR #63]
 - End-to-end proof on 2026-12-28 with a real migrated account: login with its original password, upload visible to the application [recalled: memory note sftp-user-migration]
+- Partners' clients keep trusting the server after the move: only the old host keys are presented (recette, 2026-12-29) [verified: pipeline #384 partner exchange check]
 - ~173k production SFTP sessions analysed for algorithm use [recalled: memory note sftp-user-migration]
 
 ## Tools and technologies
@@ -55,6 +61,9 @@ SFTPGo (REST API, host keys, virtual folders), ProFTPD (mod_sql), PostgreSQL, pa
 - 2026-12-17: nothing may change on the client side; copy the host keys
 - 2026-12-17: dump-access account still needed → dump folder mounted in SFTPGo only [recalled: memory note sftp-user-migration]
 - 2026-12-21: never move folders by hand; mounts only; same layout and skill for recette and production
+- 2026-12-28: keep the canary deploy order (PHP 7 instance first, stop at the first failure) because the template and image are shared [recalled: transcript 2026-12-28]
+- 2026-12-28: no extra real-account test for the crypt formats: the stored hash is copied unchanged and was proven with throwaway accounts [recalled: transcript 2026-12-28]
+- 2026-12-29: SFTPGo account storage for production parked until the backup answer [recalled: transcript 2026-12-29]
 
 ## What the user refused or ruled out
 - Manual folder moves for the migration [recalled: transcript 2026-12-21]
@@ -68,11 +77,14 @@ SFTPGo (REST API, host keys, virtual folders), ProFTPD (mod_sql), PostgreSQL, pa
 - Move disks, not files: change mounts so code and data paths stay the same
 - Count real protocol usage in logs before enabling legacy algorithms
 - Change a design decision when the data contradicts it (subfolders → flat)
+- Docker named volumes copy the image's mount point into an empty volume at every start, owner included: use `nocopy` when another service owns the tree
+- Private keys travel terminal-to-terminal; verify by fingerprint, not by eye (a pasted blank line breaks a key)
+- Check that the account that deploys can read the files a deploy depends on: a silent skip is worse than a failure
 
 ## Evidence (private)
-Commits 29d8a92, 96e149d, 53ef345, f6291ff, c1a13d5, 8abfcb8, 2e1f14c; PR #13, #61, #63; Jira IDT-16842 (account limits in the code)
+Commits 29d8a92, 96e149d, 53ef345, f6291ff, c1a13d5, 8abfcb8, 2e1f14c, bf55b6a, eef5fdb, 0e92578; PR #13, #61, #63, #65; pipeline #384; Jira IDT-16842 (account limits in the code)
 
 ## Open questions for the user
 - Did the developers fix the two SFTPGo client bugs?
-- Login with a real MD5-crypt or SHA-512-crypt account (needs a password from the team) — done? (the SHA-512 hex case was proven on 2026-12-28)
+- Login with a real MD5-crypt or SHA-512-crypt account: ruled unnecessary on 2026-12-28 (same hash copied, proven with throwaway accounts) — keep it that way?
 - Production cutover date?

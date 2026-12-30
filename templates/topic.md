@@ -1,6 +1,7 @@
 # <Topic title, generic>
 Period: <first date> → <last date>
 Domains: <infrastructure, network, storage, containers, ci-cd, observability, databases, security, cost, collaboration, documentation>
+Keywords: <exact tools and versions, then the generic terms a job description would use: CI/CD, infrastructure as code, observability, incident response, cost reduction…>
 Proposed role: <used | implemented | designed | decided | led | contributed — several allowed> — <one line why>
 
 ## Context
