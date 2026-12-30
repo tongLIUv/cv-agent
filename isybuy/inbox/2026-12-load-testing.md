@@ -1,5 +1,5 @@
 # Load and performance testing of the new platform: production baseline, APM tracing, k6 on a cloud runner and a dedicated test database server
-Period: 2026-12-02 → 2026-12-18
+Period: 2026-12-02 → 2026-12-30
 Domains: observability, databases, ci-cd, infrastructure, cost
 Proposed role: led, implemented — after the team chose to stay on the current infrastructure and asked for a performance proof first (02/12), the user set the goal and phases, decided APM tracing, chose the load generator's place, approved the load numbers and pass criteria, kept the scope on infrastructure, decided and installed a dedicated test database on a third machine, and opened the epic with all tasks assigned to themselves; analyses, scripts and code done with an AI agent
 
@@ -29,6 +29,18 @@ On 2026-12-02 the team decided to stay on the current infrastructure for now and
 - 2026-12-15: reference database (565 MB) copied by a streamed pg_dump | pg_restore from the application server in 31 s (436 tables, identical row counts); round trip `select 1` ≈ 0.6 ms vs 0.5 ms on the shared server [recalled: memory note third-test-server]
 - 2026-12-15: the user decided that the PHP 7 instance's database moves to the new server (they refused any new instance on the test server, "already heavy"); its database created from the reference (539 MB); nightly restore kept for now, seeded data to be protected by a snapshot database [recalled: memory note third-test-server]
 - 2026-12-18: the provider's kernel change for Docker confirmed on the third machine (see server-preparation) [recalled: memory note third-test-server]
+- 2026-12-29: test data: a production copy (39 GB) restored on the dedicated database server; the catalogue search tables, which the app builds itself, rebuilt with the app's own SQL for the two customer groups used by the test (about 50k and 281k rows, 23 and 163 MB, 3 indexes + analyze each; 24 s in total) [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: k6 weighted-mix script reviewed (weights cart 28, time 27, follow-up 23, lookups 13, reception 6, v2 3; one session per account and role, ids collected at run time, logins checked once in setup and never retried because 11 wrong passwords lock an account); the "one web session per user" check was found disabled in the code, so 17 accounts can hold many parallel sessions; PR opened with 3 topical commits [verified: PR #72, branch feature/IDT-22103-k6-load-test] [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: the user asked "does it send real emails?" before accepting a test on real customer data: three protections shown (all mail captured by the test mailbox; test-day redeploy rewrites user addresses; the test only reads) and the capture box's counter found capped at 9,999, so useless as proof → the newest message's timestamp is recorded instead; the user accepted the data-ownership risk on the condition of no impact on production or real users [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: the rewrite check found 2,693 non-email values (harmless) and 79 users with several addresses where only the last domain was rewritten, so a real address remained; cleaned in one guarded transaction (aborts unless exactly 79 rows); the same gap exists in the reset script of the deployment repository and the legacy repository, noted for later [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: the user asked how to tell whether the database is the bottleneck: decision table (CPU on each server, share of SQL time in APM, active queries and waits, FPM worker saturation); a read-only recorder (CPU, IO, connections, wait types every 10 s) started on the database server because it has no monitoring agent [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: DB host of the PHP 7 instance switched to the dedicated server (4 lines of the secrets file, backup kept as rollback) and a pipeline deploy (triggered by another merge) applied it; smoke test 27/27; migrations already at latest on the production copy [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: smoke run: all 17 logins accepted, 195 requests, 0 failures; p95 3.2 s overall (catalogue search 3.8 s), server time median 0.44 s / p95 1.95 s, the same order as production in November (0.42–0.61 / 2.8–3.2 s) [verified: pipeline #400]
+- 2026-12-29: first step-up (2 req/s) stopped itself after 53 s by its own latency rule: 218 requests, 0 errors, but the catalogue search went from p95 3.8 s to 19.8 s; the recorder showed the database server at 8–27 % idle CPU, up to 22 % IO wait and 80–130 MB/s disk reads at only 2 req/s (4 CPU / 8 GB for a 39 GB database) → database is the limit for that query [verified: pipeline #401] [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: the user decided to protect the database server: add a warm-up and a family filter so the catalogue search runs alone and last, and the other families are measured first; both added as pipeline settings, checked offline with `k6 inspect` [verified: commit d463bb2, PR #72] [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: run A (everything except the search, 10 min warm-up, step-up +2 req/s per 10 min): 90,437 requests over 2 h 08, 0 errors; clean up to 22 req/s (about 1.5× the production peak of 15 req/s), p95 1.08 s; app-server CPU 10 % → 52 %, no IO wait; at 24 req/s requests in flight jumped from ~15 to ~155 in 15 s and the run stopped itself; cause not yet proven (suspects: a database stall, the PHP-FPM limit of 32 workers per instance) [verified: pipeline #408] [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: APM checked for the analysis: the PHP 7 instance has never sent a web trace (testing PHP 8 instance: ~290k spans in the same days), so per-request breakdown is unavailable; the database's query statistics (pg_stat_statements) are used instead [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-29/30: the PHP 7 instance was not switched back to the shared database server the same evening, so the next night's automated QA run and the testers used an older copy of the data; found the next morning and put back on the open list [recalled: nightly sweep, conversation of 2026-12-30]
 
 ## Diagnosis and root cause
 - Production is CPU-bound: PHP CPU is the limit, not disk or memory (iowait ~0, RAM mostly free) [recalled: memory note load-test-baseline]
@@ -47,6 +59,7 @@ On 2026-12-02 the team decided to stay on the current infrastructure for now and
 - Production peak ~15 req/s; working-hours average 8.5–8.9 req/s; 25.2M requests over Sep–Nov [recalled: memory note load-test-baseline]
 - APM hosts 9 → 10 after the change, at the commitment of 10 (no overage) [recalled: memory note datadog-log-bill]
 - 3 k6 smoke runs passed on the cloud runner [recalled: memory note load-test-baseline]
+- Without the catalogue search, the platform held 22 req/s with 0 errors (1.5× production peak); the catalogue search saturates the 4 CPU / 8 GB database server at ~2 req/s [verified: pipelines #401, #408]
 - Reference database copied in 31 s; added latency ~0.1 ms vs the shared server [recalled: memory note third-test-server]
 
 ## Tools and technologies
@@ -59,6 +72,8 @@ Datadog (logs, APM metrics, dd-trace-php 1.13.0, notebooks), k6, Bitbucket Pipel
 - 2026-12-08: k6 on a cloud runner, pipeline in the deployment repository; November as the reference month; read-only weighted mix first; load numbers and criteria; new server vs production baseline first [recalled: memory note load-test-baseline]
 - 2026-12-08: generate load data with the seed-data tool, PHP 7 instance first [recalled: memory note load-test-baseline]
 - 2026-12-15: native PostgreSQL 13.23 on the third machine; PHP 7 instance's database moved there [recalled: memory note third-test-server]
+- 2026-12-29: run the test on a production copy, accepted because it has no impact on real production or users; no real email may leave (checked three ways) [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-30: protect the database server: the heavy search runs last and alone; other families measured first [recalled: nightly sweep, conversation of 2026-12-30]
 
 ## What the user refused or ruled out
 - Functional, screen-by-screen journeys and browser recordings as the first load test [recalled: memory note load-test-baseline]
@@ -73,11 +88,17 @@ Datadog (logs, APM metrics, dd-trace-php 1.13.0, notebooks), k6, Bitbucket Pipel
 - Keep the load generator outside the system under test; detect blocking by sent vs received counts
 - Same database version as production for a fair comparison; isolate test data from nightly resets
 - Keep a load test about infrastructure capacity, not functional coverage
+- Put a recorder on any server that has no monitoring before the test; decide beforehand which signals separate "app server limit" from "database limit"
+- Run the heaviest family separately and last, with a warm-up, so a cold cache does not distort the first step and one query does not stop the whole test
+- When test data comes from production, verify the anonymisation (count what is left) and do not rely on a counter that may be capped
+- Write down the switch-back of a temporary configuration with a time, and check it the next morning
 
 ## Evidence (private)
-Commits 14fcee5, d82343f (PR #43), 6ce4d25, d032e4b (PR #42), 95f2e24 (PR #44), 3d8bdf7, 62878ed (k6 branch, not merged); Jira epic IDT-22102 with IDT-22098, IDT-22103 … IDT-22113; IDT-21754 (rate limit, developers' feature ported by the user)
+Commits 14fcee5, d82343f (PR #43), 6ce4d25, d032e4b (PR #42), 95f2e24 (PR #44), 3d8bdf7, 62878ed (k6 branch, not merged); Jira epic IDT-22102 with IDT-22098, IDT-22103 … IDT-22113; IDT-21754 (rate limit, developers' feature ported by the user); 2026-12-29/30 additions: PR #72 (branch feature/IDT-22103-k6-load-test, commit d463bb2), pipelines #400 (smoke), #401 (first step-up), #408 (run A); Jira IDT-22103, IDT-22108, IDT-22111
 
 ## Open questions for the user
-- Has the PHP 7 instance been switched to the new database server (secrets and redeploy), and has the k6 branch been merged?
-- Have the step-up, steady, soak and spike runs been done? What knee (req/s) and p95 did the new server reach against the production baseline?
+- Has the PHP 7 instance been switched back to the shared database server, and has the k6 branch (PR #72) been merged?
+- Run B (catalogue search alone, last), the steady, soak and spike runs: done? What caused the freeze at 24 req/s (database stall or the FPM worker limit)?
+- Was the PHP 7 web-tracing gap investigated?
+- Was the production copy deleted from the test database server afterwards, as agreed?
 - Is the team report written, and to whom was it presented?

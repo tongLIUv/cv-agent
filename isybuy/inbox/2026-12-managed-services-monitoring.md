@@ -1,5 +1,5 @@
 # Monitoring managed messaging, cache, real-time and AI services from the Datadog agent, replacing an abandoned Prometheus stack
-Period: 2026-12-17 → 2026-12-28
+Period: 2026-12-17 → 2026-12-29
 Domains: observability, network, cost, ci-cd
 Proposed role: led, implemented — the user set the goal (Datadog replaces the hosted Prometheus stack), the scope (availability and basic load only), approved the design, chose the trimmed metric list against the custom-metric allotment and decided which agent watches which stack; checks, Terraform and scripts written with an AI agent
 
@@ -20,8 +20,11 @@ RabbitMQ, Redis and Mercure hubs, and the Node.js services of the AI assistant, 
 - 2026-12-21: the user found an alert title "Mercure or Node.js" unclear → monitors split, service and stack names in every alert title [verified: 67953c0, PR #60]
 - 2026-12-21: the new monitor surfaced that the production AI assistant had been "degraded" (0 tools) since at least 2026-12-18; a downtime mutes it until 2027-01-20 and notifies at expiry if still failing (see ai-orchestration) [recalled: memory note ai-orchestration]
 - 2026-12-28: disk metrics fixed: label exclusions are joined into one regular expression matched anywhere in the label, so excluding "/" had dropped every mount point since PR #58; anchored exclusions and a disk monitor at 80/90 % [verified: 5dce47e, PR #64]
+- 2026-12-29: the user asked why the disk fix (PR #64) had not deployed by itself: the pipeline only triggered on images and instances, never on the scripts folder, so the fix had been run by hand twice (pipelines #374, #379); the user asked to separate the infrastructure, monitoring and managed-services scripts and make the infrastructure ones redeploy the recette infrastructure automatically; shared library and instance files still redeploy nothing, so testers' databases are not reset [verified: 977ec32, d6f5607, PR #69, Jira IDT-22250] [recalled: nightly sweep, conversation of 2026-12-29]
+- 2026-12-29: after the merge, verified by the agent's uptime and the metric series: no container recreated (the monitoring agent's uptime kept climbing), all 23 managed-service metrics still reporting, 11 disk monitor groups OK; Terraform made two harmless dashboard changes (an empty field the API re-adds) [verified: pipeline #393, merge commit 4d9b84c]
 
 ## Diagnosis and root cause
+- Fix merged but not deployed: pipeline trigger rules did not cover the scripts folder [verified: PR #69]
 - Inflated rates: rate functions applied to counters sent as counts; the reliable fix was per-second conversion at the agent [verified: PR #55, PR #56]
 - Monitor in No Data: a wildcard in the grouping of a service-check monitor [verified: PR #55]
 - Missing disks: unanchored label-exclusion patterns [verified: PR #64]
@@ -47,6 +50,7 @@ Datadog agent (OpenMetrics v2 check, tcp_check, http_check, service checks, down
 - 2026-12-18: trimmed metric list (36 per stack, 6 per Node.js service) [recalled: memory note datadog-decisions]
 - 2026-12-18: the recette agent watches all stacks for now; move them to each server's agent later [recalled: memory note datadog-decisions]
 - 2026-12-21: clearer alert titles (service and stack) [verified: PR #60]
+- 2026-12-29: separate infrastructure, monitoring and managed-services scripts; infrastructure scripts redeploy automatically [verified: PR #69]
 
 ## What the user refused or ruled out
 - An inventory or parity project with the old Prometheus setup [recalled: memory note datadog-decisions]
@@ -58,9 +62,10 @@ Datadog agent (OpenMetrics v2 check, tcp_check, http_check, service checks, down
 - Tag by stack, not by host, so a check can move between agents
 - Budget custom metrics before adding series; keep only availability, load, traffic, performance and safety
 - Avoid wildcards in service-check monitor groupings; anchor exclusion regexes
+- When a merged fix does not deploy, read the pipeline's trigger rules before blaming the change; scope triggers by what each path really redeploys, and prove after the merge that nothing was restarted
 
 ## Evidence (private)
-Commits 4d7dd18, ea12636, 70e093a, 077c195, 8242959, a6309b6, 281e26f, 5a98ca3, 3dfb0ba, 4bc9f44, 16054bd, a0975e6, d7f0d2d, 3f9a40f, 238bd88, 33adc29, ab00d11, 67953c0, 5dce47e; PR #54, #55, #56, #58, #60, #64; Jira IDT-22250
+Commits 4d7dd18, ea12636, 70e093a, 077c195, 8242959, a6309b6, 281e26f, 5a98ca3, 3dfb0ba, 4bc9f44, 16054bd, a0975e6, d7f0d2d, 3f9a40f, 238bd88, 33adc29, ab00d11, 67953c0, 5dce47e; PR #54, #55, #56, #58, #60, #64; Jira IDT-22250; 2026-12-29: commits 977ec32, d6f5607, PR #69 (merge 4d9b84c), pipelines #374, #379, #393
 
 ## Open questions for the user
 - Was the hosted monitoring add-on (€148/month) cancelled, and the second custom-metric unit requested?
