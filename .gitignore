@@ -3,3 +3,4 @@ _work/
 *.bak.md
 CLAUDE.local.md
 .claude/settings.local.json
+*.stackdump
