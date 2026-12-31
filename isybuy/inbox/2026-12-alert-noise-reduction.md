@@ -2,7 +2,7 @@
 Period: 2026-12-30 → 2026-12-30
 Domains: observability, collaboration
 Keywords: Datadog, monitors, alert fatigue, alert noise, notification routing, Terraform, multi-line log parsing, log aggregation, flapping monitor, downtime, daily digest, SRE, on-call, observability as code
-Proposed role: decided — the user asked for fewer disturbing emails while keeping every useful alert, chose the approach and the digest; analysis done with an AI agent; the Terraform change is proposed, not yet merged
+Proposed role: decided — the user asked for fewer disturbing emails while keeping every useful alert, chose the approach and the digest; analysis done with an AI agent; the user approved and merged the Terraform change
 
 ## Context
 The user's mailbox was filled with Datadog alert emails from the recette environment. The monitors, their notification lists and their priorities are managed in Terraform in the deployment repository.
@@ -14,6 +14,9 @@ The user's mailbox was filled with Datadog alert emails from the recette environ
 - 2026-12-30: the user asked whether the mailbox rule could be created through the connector: no tool creates or moves mail rules; the agent showed that the filtering belongs in Datadog anyway (the recipient is added to every monitor message in Terraform), so it can be versioned in git [recalled: nightly sweep, conversation of 2026-12-30]
 - 2026-12-30: the user refused to lose useful alerts and asked for fewer disturbances plus a daily summary; the agent measured 14 days: 706 notifications, 88 % from that one monitor; the real alerts are rare (production uptime P1: 3, scheduled job failed: 3, managed service down: 2) [recalled: nightly sweep, conversation of 2026-12-30]
 - 2026-12-30: design proposed: three levels per monitor in Terraform — email now (all P1/P2 and "something is broken" monitors, with recovery), email at Alert only (error-log and CPU monitors), digest only (every Warn state and agent-side issues) — plus the multi-line log rule on the app container; if the error monitor is still noisy after a week, move it to digest only [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: the user approved the solution and asked for a pull request: email only when a monitor alerts, stops sending data or recovers from either (never warnings; two noisy metric monitor groups never), thresholds and priorities unchanged, plus the multi-line log rule on the app container (checked against 23 real log lines; `terraform validate` passes) [verified: PR #74] [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: daily digest created as a scheduled cloud agent task that emails each morning at 08:30, without access to the private repository [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: the user merged; the pipeline applied the monitors with Terraform and redeployed both test instances in ~3 minutes; effect on mail volume not yet measured (expected ~80 % fewer counted error logs) [verified: PR #74, commit 6b1c552, pipeline #410]
 
 ## Diagnosis and root cause
 - Alert noise was one monitor, not many: 88 % of 706 notifications in 14 days [recalled: nightly sweep, Datadog data read 2026-12-30]
@@ -23,7 +26,7 @@ The user's mailbox was filled with Datadog alert emails from the recette environ
 ## What was done
 - Evidence-based analysis of mail volume, timing and log content before proposing any change
 - Notification design with three levels; digest planned as a scheduled agent task
-- Terraform change and log rule proposed; waiting for the user's go before any commit
+- Terraform change and log rule merged and applied; morning digest scheduled
 
 ## Results and numbers
 - 706 notifications in 14 days, 622 (88 %) from one monitor; ~two thirds of the night mails were Warn or Recovered; ~80 % of counted "errors" were dump lines [recalled: nightly sweep]
@@ -44,9 +47,9 @@ Datadog (monitors, log search, notification templates, downtimes), Terraform, Do
 - Route by severity: immediate for what is broken, alert-only for spikes, digest for warnings
 
 ## Evidence (private)
-No commit yet at the time of the conversation. Datadog monitor "errors in the logs" (P3) in the monitors Terraform module; the compose file of the instance template (app container log labels)
+PR #74 (branch feat/alert-routing), commit 6b1c552, pipeline #410. Datadog monitor "errors in the logs" (P3) in the monitors Terraform module; the compose file of the instance template (app container log labels)
 
 ## Open questions for the user
-- Was the Terraform change (levels + multi-line rule) merged, and is the daily digest running?
+- Did the daily digest arrive, and how did mail and error-log volume change after the first night?
 - Who owns the nightly automated test run, and could it be reduced?
 - Result after one week: is the error monitor moved to digest only?

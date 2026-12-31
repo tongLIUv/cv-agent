@@ -1,5 +1,5 @@
 # AI-assisted operations: runbooks as agent skills, working rules, and team documentation
-Period: 2026-11-02 → 2026-12-21
+Period: 2026-11-02 → 2026-12-30
 Domains: documentation, collaboration, ci-cd
 Proposed role: led, implemented — the user's own working rules, runbooks and skills, delivered in the deployment repository (infra documentation, within the user's authority per the role rule); the user set the rules for working with an AI coding agent (approval of each commit, small commits, one answer at a time, causes before fixes, stay on the goal, minimal server changes) and turned each one-time procedure into a reusable runbook/skill; they prepared a deployment presentation for the developer team
 
@@ -19,6 +19,9 @@ Most of the code and documentation of the new deployment platform was produced w
 - 2026-12-15: README section on pipeline and runner secrets and the runner itself [verified: 5c00c16, PR #50]
 - 2026-12-17: rules: decided work runs in the background while discussion continues (deletions and risky actions still need a yes); corrections recorded where they build the project overview or the how-to-work; branch naming from the latest main [recalled: memory notes decided-work-in-background, corrections-placement, branch-policy]
 - 2026-12-21: migrate-sftp skill (procedure folded from a runbook into one place) and agentic-image skill [verified: c1a13d5, 2e1f14c, PR #63, 29daf76]
+- 2026-12-30: team-wide agent setup for the deployment repository (drafted, not yet committed): the user chose to keep path-scoped rule files (monitoring, templates) separate so they load only when matching files are touched, and to keep a saved reviewer agent any colleague can use [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: the user asked for a risky-command guard hook with an added section on basic Kubernetes security, opened as its own session [recalled: nightly sweep, conversation of 2026-12-30]
+- 2026-12-30: the user asked for a skill guiding developers to run the application locally with Docker; investigation found an existing local server in the deployment repository and a separate developer Docker repository; design proposal pending, no code before approval [recalled: nightly sweep, conversation of 2026-12-30]
 
 ## Diagnosis and root cause
 - n/a (way of working)

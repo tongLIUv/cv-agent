@@ -1,5 +1,5 @@
 # Log volume, daily quota and the observability bill
-Period: 2026-11-17 → 2026-12-17
+Period: 2026-11-17 → 2026-12-30
 Domains: observability, cost
 Proposed role: led, implemented — work done within the manager's instruction of 17/11 (see Context), after the user's own cost estimate; the user asked each cost question, chose deduplication over dropping logs, chose to wait during the vendor outage rather than change things by hand, and closed the cost topic; analyses and code done with an AI agent
 
@@ -20,6 +20,7 @@ Instruction from the manager (17/11): wire 100 % of the environments into Datado
 - 2026-12-14: the leftover namespace was stopped (by its owners) [recalled: memory note datadog-log-bill-idt-20470]
 - 2026-12-15: manual apply pipeline added and run; filter live [verified: ecef916, PR #48] [recalled: memory note datadog-recette-quota]
 - 2026-12-17: billed containers explained: ~60 → ~75 from 2026-11-17 (the new server's 15 steady containers, lasting, est. ~$15/month net) and ~86 from 11-30 to 12-14 (the leftover namespace, gone); user decided no cost reduction needed [recalled: memory note datadog-container-bill]
+- 2026-12-30: a load-test run (~90k requests) used up the test environment's 100k/day log quota by 10:17 UTC; the agent checked that the test results did not depend on logs (load tool, host metrics, database recorder, query statistics); excluding the load tool's user agent from indexing was listed as a follow-up [recalled: nightly sweep, conversation of 2026-12-30]
 
 ## Diagnosis and root cause
 - Quota exhaustion: one noisy test run per night + deprecation spam + static-file access lines [recalled: memory note datadog-recette-quota]
